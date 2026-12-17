@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+
+# TODO: replace placeholder base with the real site URL (see TODO.md)
+Sitemap: https://YOUR-USERNAME.github.io/YOUR-REPO/sitemap.xml

@@ -1,0 +1,16 @@
+{
+  "principal": {
+    "initials": "PI",
+    "name": "Your Name, PhD",
+    "role": "Principal Investigator",
+    "image": "assets/img/pi.jpg",
+    "bio": "Bioinformatician with expertise in genomics, machine learning, multi-omics integration, and precision medicine.",
+    "contactUrl": "contact.html"
+  },
+  "team": [
+    { "initials": "AR", "name": "Dr. Aina Rahman", "role": "Postdoctoral Fellow", "image": "assets/img/pi.jpg" },
+    { "initials": "AH", "name": "Dr. Amirul Hakim", "role": "Bioinformatician" },
+    { "initials": "NS", "name": "Nur Syafiqah", "role": "PhD Student" },
+    { "initials": "DL", "name": "Daniel Lee", "role": "MSc Student" }
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "slides": [
+    {
+      "image": "assets/img/hero-lab.jpg",
+      "alt": "Abstract lab banner artwork on a light background with teal and blue DNA helix, data grid, and network motifs"
+    },
+    {
+      "placeholder": "Replace this slide with an event image (for example, a conference, seminar, or lab news photo)."
+    },
+    {
+      "placeholder": "Replace this slide with an event image (for example, a workshop, grant award, or team photo)."
+    }
+  ]
+}
