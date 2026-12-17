@@ -44,10 +44,25 @@
 <div class="pub-layout">
 <section>
   <h2 class="page-title">Selected Publications</h2>
-  <!-- Publications are built from data/publications.json by assets/js/script.js -->
+  <!-- Toolbar, list and pagination are wired by assets/js/script.js from data/publications.json -->
+  <div class="pub-toolbar">
+    <label class="pub-field pub-search">
+      <span class="pub-field-label" for="pub-search">Search titles</span>
+      <input type="search" id="pub-search" class="pub-input" placeholder="Search by title keywords…" autocomplete="off">
+    </label>
+    <label class="pub-field pub-year">
+      <span class="pub-field-label" for="pub-year">Year</span>
+      <select id="pub-year" class="pub-input">
+        <option value="">All years</option>
+      </select>
+    </label>
+    <button type="button" id="pub-sort" class="outline-btn pub-sort" aria-pressed="true" aria-label="Sort: newest first" title="Newest first">▾</button>
+  </div>
+  <p class="pub-count" id="pub-count" aria-live="polite"></p>
   <div class="pub-list" id="pub-list">
     <noscript><p class="data-note">JavaScript is disabled, so the publications in <code>data/publications.json</code> can't be loaded.</p></noscript>
   </div>
+  <nav class="pub-pager" id="pub-pager" aria-label="Publications pages" hidden></nav>
 </section>
 <aside class="highlight-card">
   <h3>Research Areas</h3>

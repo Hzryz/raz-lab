@@ -282,7 +282,7 @@
           var a = document.createElement('a');
           a.className = 'learn';
           a.href = p.contactUrl;
-          a.textContent = 'Contact →';
+          a.textContent = 'Contact';
           linkP.appendChild(a);
           body.appendChild(linkP);
         }
@@ -312,46 +312,214 @@
     });
   }
 
-  /* ---------- Publications (publications page) — from data/publications.json ---------- */
+  /* ---------- Publications (publications page) — from data/publications.json ----------
+     Fully client-side: title search, year filter, year sort and pagination are
+     all derived from the loaded list, so the page keeps working as it grows. */
   var pubList = document.getElementById('pub-list');
   if (pubList) {
-    loadJSON('data/publications.json').then(function (data) {
-      clearEl(pubList);
-      var pubs = (data && data.publications) ? data.publications : [];
-      pubs.forEach(function (pub) {
-        var article = document.createElement('article');
-        article.className = 'card pub';
-        var icon = document.createElement('div');
-        icon.className = 'pub-icon';
-        icon.textContent = '▤';
-        var body = document.createElement('div');
-        var h3 = document.createElement('h3');
-        h3.textContent = pub.title || '';
-        var authors = document.createElement('p');
-        authors.textContent = pub.authors || '';
-        var venueP = document.createElement('p');
-        var em = document.createElement('em');
-        em.textContent = pub.venue || '';
-        venueP.appendChild(em);
-        venueP.appendChild(document.createTextNode(', ' + (pub.year || '') + '.'));
-        body.appendChild(h3);
-        body.appendChild(authors);
-        body.appendChild(venueP);
-        article.appendChild(icon);
-        article.appendChild(body);
-        var link = document.createElement('a');
-        link.className = 'outline-btn';
-        link.textContent = 'View Paper';
-        if (pub.link) {
-          link.href = pub.link;
-        } else {
-          /* No destination yet: keep the honest placeholder behaviour. */
-          link.href = '#';
-          link.setAttribute('data-pending-link', '');
-        }
-        article.appendChild(link);
-        pubList.appendChild(article);
+    var pubSearch = document.getElementById('pub-search');
+    var pubYearSel = document.getElementById('pub-year');
+    var pubSortBtn = document.getElementById('pub-sort');
+    var pubPager = document.getElementById('pub-pager');
+    var pubCount = document.getElementById('pub-count');
+    var pubState = { all: [], page: 1, newestFirst: true, perPage: 5 };
+
+    function pubYearOf(pub) {
+      var y = (pub.year || '').trim();
+      var n = Number(y);
+      return y && !isNaN(n) ? n : 0;
+    }
+
+    function makePubCard(pub) {
+      var article = document.createElement('article');
+      article.className = 'card pub';
+      var icon = document.createElement('div');
+      icon.className = 'pub-icon';
+      icon.textContent = '▤';
+      var body = document.createElement('div');
+      var h3 = document.createElement('h3');
+      h3.textContent = pub.title || '';
+      var authors = document.createElement('p');
+      authors.textContent = pub.authors || '';
+      var venueP = document.createElement('p');
+      var em = document.createElement('em');
+      em.textContent = pub.venue || '';
+      venueP.appendChild(em);
+      venueP.appendChild(document.createTextNode(', ' + (pub.year || '') + '.'));
+      body.appendChild(h3);
+      body.appendChild(authors);
+      body.appendChild(venueP);
+      article.appendChild(icon);
+      article.appendChild(body);
+      var link = document.createElement('a');
+      link.className = 'outline-btn';
+      link.textContent = 'View Paper';
+      if (pub.link) {
+        link.href = pub.link;
+      } else {
+        /* No destination yet: keep the honest placeholder behaviour. */
+        link.href = '#';
+        link.setAttribute('data-pending-link', '');
+      }
+      article.appendChild(link);
+      return article;
+    }
+
+    function pubFiltered() {
+      var q = pubSearch ? pubSearch.value.toLowerCase() : '';
+      var year = pubYearSel ? pubYearSel.value : '';
+      var list = pubState.all.filter(function (pub) {
+        var okYear = !year || String(pubYearOf(pub)) === year;
+        var okTitle = !q || (pub.title || '').toLowerCase().indexOf(q) !== -1;
+        return okYear && okTitle;
       });
+      var dir = pubState.newestFirst ? -1 : 1;
+      list.sort(function (a, b) {
+        var d = (pubYearOf(a) - pubYearOf(b)) * dir;
+        if (d !== 0) { return d; }
+        return (a.title || '').localeCompare(b.title || '');
+      });
+      return list;
+    }
+
+    /* Page numbers to show: all of them when there are few, otherwise a
+       1 … n-1 n n+1 … last window around the current page. */
+    function pubPageLabels(current, total) {
+      if (total <= 7) {
+        var all = [];
+        for (var i = 1; i <= total; i++) { all.push(i); }
+        return all;
+      }
+      var labels = [1];
+      var lo = Math.max(2, current - 1);
+      var hi = Math.min(total - 1, current + 1);
+      if (lo > 2) { labels.push('…'); }
+      for (var i = lo; i <= hi; i++) { labels.push(i); }
+      if (hi < total - 1) { labels.push('…'); }
+      labels.push(total);
+      return labels;
+    }
+
+    function pubRender() {
+      var list = pubFiltered();
+      var total = list.length;
+      var totalPages = Math.max(1, Math.ceil(total / pubState.perPage));
+      if (pubState.page > totalPages) { pubState.page = totalPages; }
+      var start = (pubState.page - 1) * pubState.perPage;
+      clearEl(pubList);
+      var slice = list.slice(start, start + pubState.perPage);
+      if (total === 0) {
+        var empty = document.createElement('p');
+        empty.className = 'pub-empty';
+        empty.textContent = 'No publications match the current search and filters.';
+        pubList.appendChild(empty);
+      } else {
+        slice.forEach(function (pub) {
+          pubList.appendChild(makePubCard(pub));
+        });
+      }
+      if (pubCount) {
+        pubCount.textContent = total === 0
+          ? 'No publications found'
+          : 'Showing ' + (start + 1) + '–' + (start + slice.length) + ' of ' + total + ' publications';
+      }
+      if (pubPager) {
+        clearEl(pubPager);
+        if (totalPages <= 1) {
+          pubPager.hidden = true;
+        } else {
+          pubPager.hidden = false;
+          var prev = document.createElement('button');
+          prev.type = 'button';
+          prev.textContent = '‹ Prev';
+          prev.disabled = pubState.page === 1;
+          prev.setAttribute('data-page', String(pubState.page - 1));
+          pubPager.appendChild(prev);
+          pubPageLabels(pubState.page, totalPages).forEach(function (label) {
+            if (label === '…') {
+              var gap = document.createElement('span');
+              gap.className = 'pub-gap';
+              gap.textContent = '…';
+              gap.setAttribute('aria-hidden', 'true');
+              pubPager.appendChild(gap);
+              return;
+            }
+            var btn = document.createElement('button');
+            btn.type = 'button';
+            btn.textContent = String(label);
+            btn.setAttribute('data-page', String(label));
+            if (label === pubState.page) {
+              btn.classList.add('is-current');
+              btn.setAttribute('aria-current', 'page');
+            }
+            pubPager.appendChild(btn);
+          });
+          var next = document.createElement('button');
+          next.type = 'button';
+          next.textContent = 'Next ›';
+          next.disabled = pubState.page === totalPages;
+          next.setAttribute('data-page', String(pubState.page + 1));
+          pubPager.appendChild(next);
+        }
+      }
+    }
+
+    /* Year options come straight from the data (newest first). */
+    function pubPopulateYears() {
+      if (!pubYearSel) { return; }
+      var seen = {};
+      pubState.all.forEach(function (pub) {
+        var y = pubYearOf(pub);
+        if (y) { seen[y] = true; }
+      });
+      Object.keys(seen).map(Number).sort(function (a, b) { return b - a; }).forEach(function (y) {
+        var opt = document.createElement('option');
+        opt.value = String(y);
+        opt.textContent = String(y);
+        pubYearSel.appendChild(opt);
+      });
+    }
+
+    /* Any control change resets back to the first page. */
+    if (pubSearch) {
+      pubSearch.addEventListener('input', function () {
+        pubState.page = 1;
+        pubRender();
+      });
+    }
+    if (pubYearSel) {
+      pubYearSel.addEventListener('change', function () {
+        pubState.page = 1;
+        pubRender();
+      });
+    }
+    if (pubSortBtn) {
+      pubSortBtn.addEventListener('click', function () {
+        pubState.newestFirst = !pubState.newestFirst;
+        pubSortBtn.setAttribute('aria-pressed', pubState.newestFirst ? 'true' : 'false');
+        pubSortBtn.textContent = pubState.newestFirst ? '▾' : '▴';
+        pubSortBtn.setAttribute('aria-label', pubState.newestFirst ? 'Sort: newest first' : 'Sort: oldest first');
+        pubSortBtn.title = pubState.newestFirst ? 'Newest first' : 'Oldest first';
+        pubState.page = 1;
+        pubRender();
+      });
+    }
+    if (pubPager) {
+      pubPager.addEventListener('click', function (e) {
+        var btn = e.target && e.target.closest ? e.target.closest('button[data-page]') : null;
+        if (!btn || btn.disabled) { return; }
+        var page = Number(btn.getAttribute('data-page'));
+        if (!page || page === pubState.page) { return; }
+        pubState.page = page;
+        pubRender();
+      });
+    }
+
+    loadJSON('data/publications.json').then(function (data) {
+      var pubs = (data && data.publications) ? data.publications : [];
+      pubState.all = pubs;
+      pubPopulateYears();
+      pubRender();
     }).catch(function () {
       showDataError(pubList, 'data/publications.json');
     });

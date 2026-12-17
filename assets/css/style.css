@@ -272,6 +272,14 @@ main{flex:1 1 auto;padding:48px 0 72px}
 .card p{color:#566d84;margin:0}
 .learn{color:var(--teal);font-weight:800;font-size:14px;display:inline-block;margin-top:12px}
 .learn:hover{text-decoration:underline}
+/* ---------- research area subpages ---------- */
+.back-link{display:inline-block;color:var(--teal);font-weight:800;font-size:14px}
+.back-link:hover{text-decoration:underline}
+.area-card p+p{margin-top:14px}
+.area-card h3:not(:first-child){margin-top:28px}
+.area-list{margin:12px 0 0;padding-left:20px}
+.area-list li{color:#566d84;line-height:1.7;margin-bottom:10px}
+.area-list li strong{color:#0a2b4e}
 /* graceful note shown when a data/*.json file can't be fetched (e.g. file:// preview) */
 .data-note{
   color:#8a3a3a;background:#fdf2f2;border:1px solid #f0d3d3;border-radius:12px;
@@ -307,6 +315,25 @@ img.avatar{object-fit:cover}
 
 /* ---------- publications ---------- */
 .pub-layout{display:grid;grid-template-columns:minmax(0,1fr) 290px;gap:38px;align-items:start}
+/* search / year filter / sort toolbar */
+.pub-toolbar{display:flex;flex-wrap:wrap;align-items:flex-end;gap:12px;margin:20px 0 6px}
+.pub-field{display:flex;flex-direction:column;gap:6px;flex:1 1 220px;max-width:300px}
+.pub-field-label{font-size:11px;font-weight:800;letter-spacing:.09em;text-transform:uppercase;color:#7d91a8}
+.pub-input{
+  width:100%;border:1px solid var(--line);border-radius:8px;
+  padding:10px 13px;background:#fff;outline:none;color:var(--ink);
+  min-height:42px;font-size:14px;transition:border-color .15s ease;
+}
+.pub-input:focus{border-color:var(--teal);outline:3px solid rgba(22,183,188,.35);outline-offset:0}
+select.pub-input{cursor:pointer}
+/* search takes the remaining width; year is fixed, same footprint as before */
+.pub-field.pub-search{flex:1 1 auto;max-width:none}
+.pub-field.pub-year{flex:0 0 auto;max-width:none}
+.pub-year .pub-input{width:132px}
+/* sort toggle: compact square arrow button (arrow set by script.js) */
+.pub-sort{flex:0 0 auto;width:42px;height:42px;padding:0;font-size:18px;white-space:nowrap}
+.pub-count{font-size:13px;color:var(--muted);margin:14px 0 16px}
+.pub-empty{color:var(--muted);font-size:14px;margin:0;padding:18px 0}
 .pub-list{display:grid;gap:16px}
 .pub{
   display:grid;grid-template-columns:48px minmax(0,1fr) auto;gap:16px;
@@ -324,6 +351,19 @@ img.avatar{object-fit:cover}
   transition:background .18s ease,color .18s ease;
 }
 .outline-btn:hover{background:var(--teal);color:#fff}
+/* publications pagination (prev/next + page numbers, built by script.js) */
+.pub-pager{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px;margin-top:22px}
+.pub-pager[hidden]{display:none}
+.pub-pager button{
+  min-width:42px;min-height:42px;padding:9px 12px;
+  border:1px solid var(--line);border-radius:8px;background:#fff;
+  color:var(--ink);font-weight:800;font-size:13px;cursor:pointer;
+  transition:border-color .18s ease,background .18s ease,color .18s ease;
+}
+.pub-pager button:hover:not([disabled]){border-color:var(--teal);color:var(--teal)}
+.pub-pager button[disabled]{opacity:.45;cursor:default}
+.pub-pager button.is-current{background:var(--teal);border-color:var(--teal);color:#fff;cursor:default}
+.pub-gap{color:#9fb0c2;font-weight:700;padding:0 2px}
 .area-list{display:grid;gap:14px;color:#405b75}
 .area-list span{display:flex;align-items:center;gap:10px}
 
@@ -450,6 +490,11 @@ footer{
   .metrics{gap:10px}
   .metric{padding:16px 10px}
   .research-grid{grid-template-columns:1fr}
+  .pub-toolbar{align-items:stretch}
+  .pub-field{flex:1 1 100%;max-width:none}
+  .pub-field.pub-year{flex:1 1 100%}
+  .pub-year .pub-input{width:100%}
+  .pub-sort{flex:1 1 100%}
   .pub{grid-template-columns:36px minmax(0,1fr)}
   .pub .outline-btn{grid-column:1/-1;justify-content:center;width:100%}
   .pub-icon{font-size:22px}
